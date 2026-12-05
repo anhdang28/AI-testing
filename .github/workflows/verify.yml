@@ -1,0 +1,30 @@
+name: Verify AI-testing Repo & E2E Demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-test:
+    name: Validate Docs, Skills, Agents & Run E2E Demo Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate Markdown links, Mermaid, JSON, Frontmatter & Sanitization
+        run: npm run verify
+
+      - name: Run End-to-End Demo Test Suite (API + SQLite Oracle + UI Contract + CT-AI Guardrails)
+        run: npm run test:demo

@@ -1,0 +1,15 @@
+{
+  "name": "ai-testing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Flagship AI Testing & AI-Assisted Quality Engineering Hub: ISTQB CT-AI v2.0 Course, Cross-Tool QA Skills & Multi-Agent Kit, Practical AI Playbook (Codex, Claude Code, Antigravity), and Runnable End-to-End Demo.",
+  "scripts": {
+    "verify": "node scripts/validate-repo.mjs",
+    "test:demo": "node --test 04-end-to-end-demo-project/tests/*.test.mjs",
+    "test": "npm run verify && npm run test:demo"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

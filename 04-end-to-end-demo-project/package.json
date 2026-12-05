@@ -1,0 +1,17 @@
+{
+  "name": "minishop-ai-qa-e2e-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "End-to-End AI-in-QA Demo Project: MiniShop Order, Tiered Coupon & AI Support Guardrail Engine using zero-dependency Node.js standard library",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node app/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:api": "node --test tests/api-orders-and-coupons.test.mjs",
+    "test:db": "node --test tests/db-integrity-and-oracle.test.mjs",
+    "test:ui": "node --test tests/checkout-ui-contract.test.mjs",
+    "test:ai": "node --test tests/ai-output-guardrail.test.mjs"
+  }
+}

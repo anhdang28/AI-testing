@@ -1,0 +1,333 @@
+{
+  "version": "1.0.0",
+  "kitName": "qa-agent-kit",
+  "description": "Cross-tool multi-agent routing and 7-stage QA pipeline configuration compatible with Claude Code, OpenAI Codex, and Google Antigravity.",
+  "modelTiers": {
+    "light": {
+      "purpose": "Structured formatting and drafting from already-verified inputs only; zero mutation or external connector privileges.",
+      "examples": {
+        "claudeCode": "haiku",
+        "openaiCodex": "mini",
+        "googleAntigravity": "flash"
+      }
+    },
+    "standard": {
+      "purpose": "Pipeline orchestration, spec refinement, test case design, repo test automation, and debrief curation.",
+      "examples": {
+        "claudeCode": "sonnet",
+        "openaiCodex": "codex-standard",
+        "googleAntigravity": "pro"
+      }
+    },
+    "heavy": {
+      "purpose": "Adversarial PR review, multi-hypothesis root-cause debugging, independent verification, and high-stakes risk trade-off advisory.",
+      "examples": {
+        "claudeCode": "opus",
+        "openaiCodex": "codex-high",
+        "googleAntigravity": "pro-thinking"
+      }
+    }
+  },
+  "agents": {
+    "chief": {
+      "charter": "./agents/chief.md",
+      "roleType": "orchestrator",
+      "modelTier": "standard",
+      "access": "coordinator",
+      "skills": [
+        "run-ticket"
+      ],
+      "canMutateSharedState": "restore-only-after-human-gate",
+      "canVerifyOwnWork": false
+    },
+    "tester": {
+      "charter": "./agents/tester.md",
+      "roleType": "worker",
+      "modelTier": "standard",
+      "access": "workspace-write-and-controlled-env",
+      "skills": [
+        "spec-refinement",
+        "test-case-design",
+        "api-testing",
+        "db-testing"
+      ],
+      "canMutateSharedState": "only-with-human-gate-and-snapshot",
+      "canVerifyOwnWork": false
+    },
+    "code-tester": {
+      "charter": "./agents/code-tester.md",
+      "roleType": "worker",
+      "modelTier": "standard",
+      "access": "repo-write-and-local-exec",
+      "skills": [
+        "test-case-design",
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "code-reviewer": {
+      "charter": "./agents/code-reviewer.md",
+      "roleType": "advisor-reviewer",
+      "modelTier": "heavy",
+      "access": "strict-read-only",
+      "skills": [
+        "pr-review-qa"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "debugger": {
+      "charter": "./agents/debugger.md",
+      "roleType": "specialist",
+      "modelTier": "heavy",
+      "access": "read-only-default",
+      "skills": [
+        "root-cause-debug",
+        "api-testing",
+        "db-testing"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "verifier": {
+      "charter": "./agents/verifier.md",
+      "roleType": "independent-checker",
+      "modelTier": "heavy",
+      "access": "strict-read-only",
+      "skills": [
+        "spec-refinement",
+        "test-case-design",
+        "api-testing",
+        "db-testing"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "reporter": {
+      "charter": "./agents/reporter.md",
+      "roleType": "communicator",
+      "modelTier": "light",
+      "access": "read-only-plus-draft",
+      "skills": [
+        "test-reporting"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "debriefer": {
+      "charter": "./agents/debriefer.md",
+      "roleType": "curator",
+      "modelTier": "standard",
+      "access": "read-only-plus-proposal",
+      "skills": [
+        "knowledge-debrief"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "brainstormer": {
+      "charter": "./agents/brainstormer.md",
+      "roleType": "advisor",
+      "modelTier": "heavy",
+      "access": "strict-read-only",
+      "skills": [
+        "spec-refinement",
+        "test-case-design"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    }
+  },
+  "stages": {
+    "01-spec-refinement": {
+      "artifact": "01-spec-refinement.md",
+      "owner": "chief",
+      "primary": "tester",
+      "writer": "tester",
+      "skills": [
+        "spec-refinement"
+      ],
+      "reviewers": [
+        "verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "brainstormer",
+          "when": "High-risk domain, ambiguous business rules, or conflicting requirements"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-write-and-readonly-source",
+      "humanGate": "Confirm OPEN QUESTIONS with Product/Engineering before locking scope",
+      "handoff": {
+        "nextStage": "02-estimation",
+        "optionalSkipTo": "03-test-plan-scenarios",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "02-estimation": {
+      "artifact": "02-estimation.md",
+      "owner": "chief",
+      "primary": "tester",
+      "writer": "tester",
+      "skills": [
+        "run-ticket",
+        "spec-refinement"
+      ],
+      "reviewers": [],
+      "conditional": [
+        {
+          "agent": "brainstormer",
+          "when": "Tight deadline requires scope vs risk trade-off options"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-write",
+      "humanGate": "Approve prioritized scope (P0/P1/P2) and effort budget",
+      "handoff": {
+        "nextStage": "03-test-plan-scenarios",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "03-test-plan-scenarios": {
+      "artifact": "03-test-plan-scenarios.md",
+      "owner": "chief",
+      "primary": "tester",
+      "writer": "tester",
+      "skills": [
+        "test-case-design"
+      ],
+      "reviewers": [
+        "verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "code-tester",
+          "when": "Confirm automation split across Strategies A-E"
+        },
+        {
+          "agent": "brainstormer",
+          "when": "High-impact financial, security, or concurrency edge-case audit"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-write",
+      "humanGate": "Approve test scope baseline (Needed count N and D/N coverage)",
+      "handoff": {
+        "nextStage": "04-code-review-and-automation",
+        "optionalSkipTo": "05-execution-and-evidence",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "04-code-review-and-automation": {
+      "artifact": "04-code-review-and-automation.md",
+      "owner": "chief",
+      "primary": "code-tester",
+      "writer": "code-tester",
+      "skills": [
+        "pr-review-qa",
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing"
+      ],
+      "reviewers": [
+        "code-reviewer",
+        "verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "debugger",
+          "when": "Flaky test behavior or race condition appears during automation run"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "repo-write-and-local-exec",
+      "humanGate": "Review PR audit findings and approve automation changes",
+      "handoff": {
+        "nextStage": "05-execution-and-evidence",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "05-execution-and-evidence": {
+      "artifact": "05-execution-and-evidence.md",
+      "owner": "chief",
+      "primary": "tester",
+      "writer": "tester",
+      "skills": [
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing"
+      ],
+      "reviewers": [
+        "verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "code-tester",
+          "when": "Automated suite execution contributes evidence for Attempted cases"
+        },
+        {
+          "agent": "debugger",
+          "when": "Test failure requires multi-hypothesis root-cause analysis"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-write-and-controlled-env",
+      "humanGate": "Approve staging mutations and shared-state Snapshot + Time-Box before execution; NEVER cleanup before Stage 06 verification",
+      "handoff": {
+        "nextStage": "06-verification-and-report",
+        "requiredStatus": "IN_REVIEW"
+      }
+    },
+    "06-verification-and-report": {
+      "artifact": "06-verification-and-report.md",
+      "owner": "chief",
+      "primary": "verifier",
+      "writer": "verifier-then-reporter",
+      "skills": [
+        "test-reporting"
+      ],
+      "reviewers": [
+        "verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "reporter",
+          "when": "Always runs after verifier locks verdict and honest coverage metrics (D/N, A/N, V/N, VA/A)"
+        },
+        {
+          "agent": "brainstormer",
+          "when": "Verdict is PARTIAL and stakeholders need Go/No-Go trade-off analysis"
+        }
+      ],
+      "modelTier": "heavy",
+      "access": "strict-read-only-then-draft",
+      "humanGate": "Approve report before publishing externally; trigger cleanup and shared-state Restore + Re-read only after verification completes",
+      "handoff": {
+        "nextStage": "07-debrief",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "07-debrief": {
+      "artifact": "07-debrief.md",
+      "owner": "chief",
+      "primary": "debriefer",
+      "writer": "debriefer",
+      "skills": [
+        "knowledge-debrief"
+      ],
+      "reviewers": [],
+      "conditional": [],
+      "modelTier": "standard",
+      "access": "read-only-plus-proposal",
+      "humanGate": "Human explicitly approves HISTORY.md, KNOWLEDGE.md (with source/reverify/expiry), and RULES.md proposals before applying",
+      "handoff": {
+        "nextStage": null,
+        "requiredStatus": "APPROVED"
+      }
+    }
+  }
+}

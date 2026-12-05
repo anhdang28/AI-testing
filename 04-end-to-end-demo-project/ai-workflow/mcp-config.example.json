@@ -1,0 +1,48 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schema/mcp-config.example.json",
+  "_comment": "Sanitized least-privilege MCP configuration for MiniShop QA Agent. Replace ${ENV_VAR} placeholders via local secret manager; NEVER hardcode real tokens.",
+  "mcpServers": {
+    "github-pr-reader": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${MINISHOP_GH_READONLY_TOKEN}"
+      },
+      "permissions": {
+        "mode": "read-only",
+        "allowedScopes": ["pull_requests:read", "contents:read", "issues:read"]
+      }
+    },
+    "sqlite-qa-oracle": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sqlite",
+        "--db-path",
+        "${MINISHOP_STAGING_SQLITE_PATH}",
+        "--readonly"
+      ],
+      "permissions": {
+        "mode": "read-only",
+        "allowedSqlCommands": ["SELECT", "PRAGMA table_info"]
+      }
+    },
+    "docs-spec-reader": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "./ai-workflow"],
+      "permissions": {
+        "mode": "read-only",
+        "rootBoundary": "./ai-workflow"
+      }
+    },
+    "test-runner-workspace": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "./tests"],
+      "permissions": {
+        "mode": "scoped-write",
+        "allowedPaths": ["./tests/*.test.mjs"],
+        "deniedPaths": ["./app/**", ".env*", "**/*secret*"]
+      }
+    }
+  }
+}
