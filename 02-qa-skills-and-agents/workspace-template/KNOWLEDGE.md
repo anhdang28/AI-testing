@@ -14,7 +14,7 @@
   - `ACTIVE`: Còn hạn (`Today <= Expiry`) và đã được xác minh từ nguồn thực tế. Agent được phép sử dụng làm ngữ cảnh.
   - `EXPIRED`: Quá ngày `Expiry`. Agent **KHÔNG được tin cậy mặc định** — phải chạy `Re-verify Method` để xác nhận lại hoặc đánh dấu `INFERRED` / `OPEN QUESTION`.
   - `SUPERSEDED`: Đã bị thay thế bởi hành vi mới (giữ lại để truy vết lịch sử, ghi rõ mã thay thế).
-- **Quyền ghi**: Chỉ cập nhật sau khi `debriefer` đề xuất ở Stage 07 và con người phê duyệt qua Human Gate.
+- **Quyền ghi**: Chỉ cập nhật sau khi `qa-reporter` (`standard` tier) đề xuất ở Stage `04-debrief` và con người phê duyệt qua **Human Gate 3**.
 
 ---
 
@@ -28,11 +28,11 @@
 | `K-004` | SupportBot | `MiniShop SupportBot` lấy chính sách đổi trả từ vector index cập nhật mỗi **6 giờ**; thay đổi tài liệu chính sách không có hiệu lực tức thời. | `repo://minishop-ai/pipelines/sync-kb.yaml` | `2026-01-12` | Kiểm tra cron schedule trong `sync-kb.yaml` | `2026-04-12` | `EXPIRED` |
 
 > [!WARNING]
-> Mục `K-004` đang ở trạng thái `EXPIRED`. Trước khi thiết kế test case cho `MiniShop SupportBot`, `tester` bắt buộc phải thực hiện `Re-verify Method` (`sync-kb.yaml`) và đề xuất cập nhật ngày `Verified Date` + `Expiry` mới.
+> Mục `K-004` đang ở trạng thái `EXPIRED`. Trước khi thiết kế test case cho `MiniShop SupportBot`, `qa-executor` bắt buộc phải thực hiện `Re-verify Method` (`sync-kb.yaml`) và đề xuất cập nhật ngày `Verified Date` + `Expiry` mới trong Stage `04-debrief`.
 
 ---
 
-## 3. Mẫu đề xuất thêm tri thức mới (Do `debriefer` soạn)
+## 3. Mẫu đề xuất thêm tri thức mới (Do `qa-reporter` soạn ở Stage `04-debrief`)
 
 ```markdown
 ### Proposed Knowledge Entry

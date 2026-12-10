@@ -26,5 +26,8 @@ jobs:
       - name: Validate Markdown links, Mermaid, JSON, Frontmatter & Sanitization
         run: npm run verify
 
+      - name: Run QA Agent Kit Gate & CSV Export Tests (12 tests)
+        run: npm run test:kit
+
       - name: Run End-to-End Demo Test Suite (API + SQLite Oracle + UI Contract + CT-AI Guardrails)
         run: npm run test:demo

@@ -15,7 +15,7 @@ Skill này chuyển hóa các Numbered Testable Statements (`A1, A2, ...`) thàn
 | Thành phần | Nội dung bắt buộc |
 | :--- | :--- |
 | **Input** | `A1..An` từ [`../spec-refinement/SKILL.md`](../spec-refinement/SKILL.md), tài liệu kiến trúc/API/UI, và giới hạn môi trường hiện có. |
-| **Output** | (1) Technique Mapping, (2) Risk-Prioritized Test Case Table (`TC-001...`), (3) Automation Decision cho từng case, (4) Requirements Traceability Matrix (`A<n> <-> TC-ID`). |
+| **Output** | (1) Technique Mapping, (2) Risk-Prioritized Test Case Table (`TC-001...`) trong `01-plan-and-cases.md`, (3) Automation Decision cho từng case, (4) Requirements Traceability Matrix (`A<n> <-> TC-ID`), và **(5) Optional `01-test-cases.csv`** (UTF-8 BOM, sẵn sàng mở trên Excel / Google Sheets để PM/Dev/QA review nhanh). |
 
 ## Step-by-Step Design Workflow
 
@@ -76,8 +76,19 @@ Mỗi bộ test case **bắt buộc** kết thúc bằng bảng RTM để kiểm
 | `A4` | Chặn hủy giao dịch đã hoàn tất | `TC-004` | `P2` | `Designed` |
 | `A5` | Hiển thị biên lai đa ngôn ngữ | `TC-005` | `P3` | `Designed` |
 
+## Export Excel / Google Sheets CSV Cho Review Nhanh (Optional)
+
+Sau khi **`qa-executor`** hoàn tất bảng Test Cases trong `01-plan-and-cases.md` ở Stage `01-analyze-and-design`, có thể xuất thêm file `01-test-cases.csv` (chuẩn **UTF-8 BOM**, RFC-4180 quoting cho tiếng Việt có dấu, và tự động chống CSV formula injection với các ô bắt đầu bằng `=`, `+`, `-`, `@`) để chia sẻ cho PM/Dev/QA review thuận tiện trên Excel hoặc Google Sheets:
+
+```bash
+node 02-qa-skills-and-agents/scripts/qa-gate.mjs export-csv \
+  runs/<ticket-id>/01-plan-and-cases.md \
+  runs/<ticket-id>/01-test-cases.csv
+```
+
 ## Verification Checklist
 - [ ] Mọi statement `A1..An` đều ánh xạ tới ít nhất 1 `TC-ID` trong RTM (hoặc ghi rõ `Out of Scope / Deferred` kèm lý do).
 - [ ] Mỗi test case nêu rõ kỹ thuật ISTQB và phần tử phủ riêng biệt (tuân thủ Anti-Duplication Rule).
 - [ ] Mỗi test case đều có **Independent Oracle** rõ ràng, không chỉ ghi chung chung "hiển thị thành công".
 - [ ] Các case `Automate` không phụ thuộc lẫn nhau theo thứ tự chạy (test-independent).
+- [ ] (Tùy chọn) Đã xuất `01-test-cases.csv` bằng `qa-gate.mjs export-csv` khi stakeholder muốn review test case trên Excel / Google Sheets.

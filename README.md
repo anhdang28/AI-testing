@@ -5,7 +5,7 @@
 
 [![Verify & Test](https://github.com/anhdang28/AI-testing/actions/workflows/verify.yml/badge.svg)](https://github.com/anhdang28/AI-testing/actions/workflows/verify.yml)
 ![ISTQB CT-AI v2.0](https://img.shields.io/badge/ISTQB-CT--AI_v2.0_%2B_CT--GenAI_v1.1-2563EB)
-![Agents & Skills](https://img.shields.io/badge/QA_Agent_Kit-9_Agents_%7C_10_Skills-7C3AED)
+![Agents & Skills](https://img.shields.io/badge/QA_Agent_Kit-5_Core_Agents_%7C_12_Skills_%7C_4_Stages-7C3AED)
 ![AI Tools](https://img.shields.io/badge/Playbook-Codex_%7C_Claude_Code_%7C_Antigravity-0EA5E9)
 ![Node.js 24+](https://img.shields.io/badge/E2E_Demo-Node.js_24%2B_%26_SQLite-2EAD33)
 
@@ -17,7 +17,7 @@
 flowchart TB
     ROOT["AI-testing Flagship Repository"]
     P1["01. ISTQB CT-AI v2.0 Course\n7 Chapters + Glossary + 2 Mock Exams"]
-    P2["02. QA Skills & Multi-Agent Kit\n9 Agents + 10 Skills + Workspace Template"]
+    P2["02. QA Skills & Multi-Agent Kit\n5 Core Agents + 12 Skills + 4 Stages + qa-gate.mjs"]
     P3["03. Practical AI for QA Playbook\nCodex + Claude Code + Antigravity"]
     P4["04. End-to-End Runnable Demo\nMiniShop API + SQLite + CT-AI Guardrails"]
 
@@ -34,7 +34,7 @@ flowchart TB
 | # | Thư mục | Trọng tâm & Giá trị cốt lõi | Đối tượng phù hợp |
 | :-: | --- | --- | --- |
 | **1** | **[01-istqb-ct-ai-course](./01-istqb-ct-ai-course/README.md)** | Giáo trình tự học chuẩn **ISTQB CT-AI v2.0** (7 chương, ISO/IEC 25059, ML Metrics K3, LLM/RAG Red Teaming, Input Data/Model/MLOps Testing), từ điển song ngữ, cheatsheet & **2 đề thi thử chuẩn 40 câu / 44 điểm** | QA ôn thi chứng chỉ ISTQB CT-AI v2.0 và làm kiểm thử sản phẩm có tính năng AI/ML/LLM |
-| **2** | **[02-qa-skills-and-agents](./02-qa-skills-and-agents/README.md)** | Đóng gói kinh nghiệm QA thực chiến thành **9 Agent chuyên biệt** (Chief, Tester, Code-Tester, Code-Reviewer, Debugger, Verifier độc lập, Reporter, Debriefer, Brainstormer), **10 Skill chuẩn Progressive Disclosure**, `RULES.md` và **Project Workspace Template** dùng chung cho Claude Code / Codex / Antigravity | QA Lead, SDET muốn chuẩn hoá AI thành đội ngũ có kiểm soát, không bị hallucination hay coverage ảo |
+| **2** | **[02-qa-skills-and-agents](./02-qa-skills-and-agents/README.md)** | Đóng gói kinh nghiệm QA thực chiến thành **5 Core Agents** (`qa-chief` tầng Heavy, `qa-executor` chạy song song, `qa-reviewer-debugger`, `qa-verifier` độc lập, `qa-reporter`), **4 Chặng gọn** (*Fast-Track* 3 bước / *Full* 4 chặng), **12 Skills** (gồm **`ai-system-testing`** chuẩn CT-AI v2.0 & **`bug-reporting`** xuất HTML chuẩn ISTQB có cổng xác nhận chống bug giả), xuất Test Cases `.md` + `.csv` cho Excel/Sheets và CLI kiểm soát thật **`qa-gate.mjs` (15 tests)** dùng chung cho Claude Code / Codex / Antigravity | QA Lead, SDET muốn chuẩn hoá AI thành đội ngũ gọn, thực chiến, bám đủ CTFL + CT-GenAI + CT-AI v2.0 |
 | **3** | **[03-ai-for-qa-playbook](./03-ai-for-qa-playbook/README.md)** | Sổ tay ứng dụng AI thực chiến so sánh trực diện **OpenAI Codex**, **Claude Code** và **Google Antigravity**: Shift-Left, Test Plan/Case, MCP Connectors (Docs, Mail, Jira, Read-Only DB), API/DB/Regression, PR Review code Dev, CI/CD, `/compact`, Living Knowledge Base, Multi-Agent, tiết kiệm token & chọn Model theo tác vụ | Mọi QA muốn biến AI từ chatbot hỏi đáp thành quy trình kiểm thử chuyên nghiệp, an toàn và tiết kiệm chi phí |
 | **4** | **[04-end-to-end-demo-project](./04-end-to-end-demo-project/README.md)** | Dự án mẫu **MiniShop Order, Tiered Coupon & AI Support Guardrail** chạy thật bằng thư viện chuẩn Node.js 24+ (`node:http`, `node:sqlite`, `node:test`) kèm trọn bộ **hồ sơ 7 chặng AI QA** từ Ticket Intake, Shift-Left, Test Plan, Manual Cases, PR Review săn bug/test xanh giả, chạy test tự động, Independent Verifier tới Final Report & Debrief | Người đọc muốn xem AI áp dụng thật từ dòng yêu cầu đầu tiên tới báo cáo release cuối cùng |
 
@@ -66,10 +66,13 @@ Yêu cầu: **Node.js 24+** (không cần cài thêm gói npm bên ngoài).
 # 1. Kiểm tra toàn bộ liên kết Markdown, Mermaid, JSON, YAML frontmatter và bộ lọc an toàn dữ liệu
 npm run verify
 
-# 2. Chạy toàn bộ bộ test tự động của dự án Demo (API + SQLite Oracle + UI Contract + CT-AI Guardrails)
+# 2. Chạy bộ kiểm soát QA Agent Kit (routing, separation of duties, coverage, expiry & CSV export)
+npm run test:kit
+
+# 3. Chạy toàn bộ bộ test tự động của dự án Demo (API + SQLite Oracle + UI Contract + CT-AI Guardrails)
 npm run test:demo
 
-# 3. Hoặc chạy cả hai trong một lệnh
+# 4. Hoặc chạy tất cả trong một lệnh
 npm test
 ```
 

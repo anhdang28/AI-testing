@@ -1,9 +1,9 @@
 # Project Workspace Router (`INDEX.md`)
 
 > [!IMPORTANT]
-> **Nguyên tắc tách biệt Kit và Workspace**: Thư mục `<qa-workspace>/` luôn nằm **tách rời hoàn toàn** khỏi kho QA Agent Kit dùng chung (`02-qa-skills-and-agents/`). Kho Kit chỉ chứa quy trình, agent charters và skills tái sử dụng; toàn bộ ngữ cảnh dự án, lịch sử ticket, tri thức có hạn sử dụng và dữ liệu test thuộc về Workspace riêng của team hoặc dự án.
+> **Nguyên tắc tách biệt Kit và Workspace**: Thư mục `<qa-workspace>/` luôn nằm **tách rời hoàn toàn** khỏi kho QA Agent Kit dùng chung (`02-qa-skills-and-agents/`). Kho Kit chỉ chứa hiến pháp, 5 core agents, 11 skills và cổng kiểm tra `scripts/qa-gate.mjs`; toàn bộ ngữ cảnh dự án, lịch sử ticket, tri thức có hạn sử dụng và dữ liệu test thuộc về Workspace riêng của team hoặc dự án.
 
-File `INDEX.md` đóng vai trò **bảng định tuyến cấp cao nhất (Multi-Project Keyword Router)** giúp `chief` xác định chính xác dự án cần nạp ngữ cảnh ngay từ câu lệnh đầu tiên của kỹ sư QA.
+File `INDEX.md` đóng vai trò **bảng định tuyến cấp cao nhất (Multi-Project Keyword Router)** giúp `qa-chief` xác định chính xác dự án cần nạp ngữ cảnh ngay từ câu lệnh đầu tiên của kỹ sư QA.
 
 ---
 
@@ -22,13 +22,10 @@ File `INDEX.md` đóng vai trò **bảng định tuyến cấp cao nhất (Multi
     │   ├── OPEN-QUESTIONS.md       # Theo dõi điểm mơ hồ chưa chốt với Product/Dev
     │   └── tickets/
     │       └── MS-204/
-    │           ├── 01-spec-refinement.md
-    │           ├── 02-estimation.md
-    │           ├── 03-test-plan-scenarios.md
-    │           ├── 04-code-review-and-automation.md
-    │           ├── 05-execution-and-evidence.md
-    │           ├── 06-verification-and-report.md
-    │           └── 07-debrief.md
+    │           ├── 01-plan-and-cases.md
+    │           ├── 02-execution-evidence.md
+    │           ├── 03-verdict-report.md
+    │           └── 04-debrief.md   # Optional (chỉ tạo khi có bài học/luật mới)
     └── wallet-abc/
         └── ...
 ```
@@ -37,11 +34,11 @@ File `INDEX.md` đóng vai trò **bảng định tuyến cấp cao nhất (Multi
 
 ## 2. Bảng định tuyến dự án (Routing Table)
 
-Khi nhận yêu cầu mới, `chief` đối chiếu từ khóa (ticket prefix, tên dịch vụ, domain keyword) theo bảng dưới đây trước khi đọc bất kỳ file chi tiết nào.
+Khi nhận yêu cầu mới, `qa-chief` đối chiếu từ khóa (ticket prefix, tên dịch vụ, domain keyword) theo bảng dưới đây trước khi đọc bất kỳ file chi tiết nào.
 
 | Project ID | Folder Path | Ticket Prefix | Domain Keywords | Primary Stack / Surface | Active Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `minishop` | `projects/minishop/` | `MS-`, `SHOP-` | `MiniShop`, `cart`, `checkout`, `voucher`, `flash-sale`, `SupportBot` | Web (React/Playwright), REST API, PostgreSQL | `ACTIVE` |
+| `minishop` | `projects/minishop/` | `MS-`, `SHOP-` | `MiniShop`, `cart`, `checkout`, `voucher`, `flash-sale`, `SupportBot` | Web (React/Playwright), REST API, PostgreSQL, LLM/RAG | `ACTIVE` |
 | `wallet-abc` | `projects/wallet-abc/` | `WLT-`, `PAY-` | `Wallet ABC`, `top-up`, `transfer`, `ledger`, `kyc`, `settlement` | Mobile/API, Event-driven Ledger, Redis | `ACTIVE` |
 | `<project-a>` | `projects/<project-a>/` | `<PREFIX>-` | `<domain-keyword-1>`, `<domain-keyword-2>` | `<stack>` | `TEMPLATE` |
 
@@ -57,12 +54,12 @@ flowchart TD
     MATCH -->|"Không khớp (0 match)"| FALLBACK{"Có đường dẫn repo hiện tại?"}
     FALLBACK -->|"Có"| SUGGEST["Đề xuất Project ID gần nhất & chờ xác nhận"]
     FALLBACK -->|"Không"| ASK
-    LOAD --> ROUTE["Chief chọn Stage & ủy quyền Worker phù hợp"]
+    LOAD --> ROUTE["qa-chief chọn mode (fast-track / full) & ủy quyền qa-executor"]
 ```
 
-1. **No Guessing Rule**: Nếu yêu cầu không nêu rõ ticket prefix hoặc từ khóa khớp từ 2 dự án trở lên, `chief` **không được tự suy đoán** — phải dừng lại hỏi người dùng xác nhận dự án mục tiêu.
+1. **No Guessing Rule**: Nếu yêu cầu không nêu rõ ticket prefix hoặc từ khóa khớp từ 2 dự án trở lên, `qa-chief` **không được tự suy đoán** — phải dừng lại hỏi người dùng xác nhận dự án mục tiêu.
 2. **Strict Load Order**: Sau khi khớp dự án, nạp ngữ cảnh đúng thứ tự:
-   - `CONTEXT.md` (Biết hệ thống nằm ở đâu và lệnh nào được phép chạy)
+   - `CONTEXT.md` (Biết hệ thống nằm ở đâu và lệnh `RO-*` nào được phép chạy)
    - `RULES.md` (Biết ranh giới an toàn và Standing Approvals của dự án)
    - `KNOWLEDGE.md` (Kiểm tra các sự thật còn hạn `ACTIVE`, cảnh báo mục `EXPIRED`)
    - `DATA.md` (Chỉ nạp khi chuẩn bị thực thi test hoặc tạo test data)
@@ -79,4 +76,4 @@ flowchart TD
 - Dữ liệu test & cô lập tài khoản: [DATA.md](./DATA.md)
 - Nhật ký bài học sau ticket: [HISTORY.md](./HISTORY.md)
 - Danh sách câu hỏi mở: [OPEN-QUESTIONS.md](./OPEN-QUESTIONS.md)
-- Vòng đời 7 giai đoạn của ticket: [ticket-stages-01-to-07.md](./ticket-stages-01-to-07.md)
+- Vòng đời 4 giai đoạn của ticket: [ticket-stages-01-to-04.md](./ticket-stages-01-to-04.md)
